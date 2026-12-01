@@ -7,8 +7,9 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
 import net.fabricmc.loader.api.metadata.ModOrigin;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.PointerBuffer;
@@ -24,7 +25,6 @@ import org.lwjgl.opengl.GL11C;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.FunctionProvider;
 import org.lwjgl.system.MemoryUtil;
-import org.polyfrost.oneconfig.api.notifications.v1.Notifications;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.transformer.meta.MixinMerged;
@@ -55,6 +55,7 @@ import java.util.function.IntFunction;
 public final class RawGl {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/vulkan");
     private static final StackWalker WALKER = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
+    private static final SystemToast.SystemToastId RAW_GL_TOAST = new SystemToast.SystemToastId(10_000L);
     private static final String TOAST_TITLE = "polydium.rawGl.title";
     private static final String UNKNOWN_MOD = "polydium.rawGl.unknownMod";
 
@@ -126,7 +127,7 @@ public final class RawGl {
             Constructor<GLCapabilities> constructor = GLCapabilities.class.getDeclaredConstructor(FunctionProvider.class, Set.class, boolean.class, IntFunction.class);
             constructor.setAccessible(true);
             GL.setCapabilities(constructor.newInstance(functions, everything, false, (IntFunction<PointerBuffer>) BufferUtils::createPointerBuffer));
-            ClientTickEvents.END_CLIENT_TICK.register(client -> showToasts());
+            ClientTickEvents.END_CLIENT_TICK.register(RawGl::showToasts);
         } catch (Throwable t) {
             LOGGER.warn("Mods that call OpenGL directly will crash the game on the Vulkan backend", t);
         }
@@ -273,12 +274,14 @@ public final class RawGl {
         return null;
     }
 
-    private static void showToasts() {
+    private static void showToasts(Minecraft client) {
         // the first calls can come before translations have loaded
         if (pendingToasts.isEmpty() || !Language.getInstance().has(TOAST_TITLE))
             return;
         for (String mod : pendingToasts)
-            Notifications.info(I18n.get(TOAST_TITLE, mod.equals(UNKNOWN_MOD) ? I18n.get(UNKNOWN_MOD) : mod), I18n.get("polydium.rawGl.message"), 10_000F);
+            SystemToast.add(client/*? if >= 26.2 {*/.gui.toastManager()/*?} else {*//*.getToastManager()*//*?}*/, RAW_GL_TOAST,
+                Component.translatable(TOAST_TITLE, mod.equals(UNKNOWN_MOD) ? Component.translatable(UNKNOWN_MOD) : mod),
+                Component.translatable("polydium.rawGl.message"));
         pendingToasts.clear();
     }
 }
