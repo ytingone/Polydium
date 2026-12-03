@@ -20,7 +20,9 @@ class PolydiumClient : ClientModInitializer {
             IrisOverrideSweep.tick()
         }
 
-        PolydiumConfig.load(FabricLoader.getInstance().configDir.resolve("polydium.json"))
+        val loader = FabricLoader.getInstance()
+        val version = loader.getModContainer("polydium").orElseThrow().metadata.version.friendlyString
+        PolydiumConfig.load(loader.configDir, version)
         if (GpuProfileFlag.ENABLED) GpuProfileCommand.register()
         //? if >= 1.21.11 && < 26.2
         /*IrisVulkan.init()*/

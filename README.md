@@ -9,7 +9,7 @@ The magic of this mod is how it works with other mods. Polydium works the best a
 
 ## Configuration
 
-Polydium creates `config/polydium.json` in your Minecraft instance on first launch. Edit the file with the game closed, then restart to apply changes. For example, set `"particleSectionCull": false` to disable particle section culling. Omitted settings use their defaults.
+On the first launch of each Polydium version, the mod creates `config/polydium-<mod-version>.json` with default settings. After upgrading, reapply your preferences in the new file. Edit the file with the game closed, then restart to apply changes. For example, set `"particleSectionCull": false` to disable particle section culling. Omitted settings use their defaults.
 
 ## Vulkan backend on 1.21.11-26.1.2
 This mod brings Vulkan to 1.21.11-26.1.2 by backporting Mojang's Vulkan implementation to these older versions. Any mod which supports Vulkan on MC 26.2+ supports Polydium's Vulkan backend (including Sodium).
