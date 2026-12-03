@@ -6,6 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.annotations.Expose;
+import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -15,11 +16,20 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-final class PolydiumConfig {
+public final class PolydiumConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/config");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
-    static void load(Path path) {
+    static void load() {
+        update(false);
+    }
+
+    public static void save() {
+        update(true);
+    }
+
+    private static void update(boolean save) {
+        Path path = FabricLoader.getInstance().getConfigDir().resolve("polydium.json");
         try {
             boolean create = Files.notExists(path);
             JsonObject settings = create ? new JsonObject() : GSON.fromJson(Files.readString(path), JsonObject.class);
@@ -27,7 +37,7 @@ final class PolydiumConfig {
                 throw new JsonParseException("Expected a JSON object");
 
             JsonObject repaired = new JsonObject();
-            boolean changed = create;
+            boolean changed = create || save;
             for (Field field : PolydiumToggles.class.getFields()) {
                 String name = field.getName();
                 JsonElement value = settings.get(name);
@@ -35,6 +45,10 @@ final class PolydiumConfig {
                     // Keep settings from builds where this toggle is configurable.
                     if (value != null)
                         repaired.add(name, value);
+                    continue;
+                }
+                if (save) {
+                    repaired.add(name, GSON.toJsonTree(field.get(null)));
                     continue;
                 }
                 if (value == null) {
@@ -70,7 +84,7 @@ final class PolydiumConfig {
                 }
             }
         } catch (IOException | JsonParseException | IllegalAccessException e) {
-            LOGGER.warn("Could not load {}", path, e);
+            LOGGER.warn("Could not update {}", path, e);
         }
     }
 

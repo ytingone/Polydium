@@ -2,7 +2,6 @@ package org.polyfrost.polydium.client
 
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.fabricmc.loader.api.FabricLoader
 //? if >= 26.3
 import org.polyfrost.polydium.client.perf.IrisOverrideSweep
 import org.polyfrost.polydium.client.perf.PerfClock
@@ -20,7 +19,7 @@ class PolydiumClient : ClientModInitializer {
             IrisOverrideSweep.tick()
         }
 
-        PolydiumConfig.load(FabricLoader.getInstance().configDir.resolve("polydium.json"))
+        PolydiumConfig.load()
         if (GpuProfileFlag.ENABLED) GpuProfileCommand.register()
         //? if >= 1.21.11 && < 26.2
         /*IrisVulkan.init()*/
