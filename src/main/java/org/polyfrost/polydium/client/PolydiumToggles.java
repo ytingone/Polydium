@@ -11,6 +11,10 @@ public class PolydiumToggles {
     //? if >= 1.21.8
     @Expose
     public static boolean guiItemBake = true;
+    // Keeps enchanted GUI items cached, instead of redrawing them every frame. Needs GUI Item Baking.
+    //? if >= 1.21.8
+    @Expose
+    public static boolean guiItemGlint = true;
     // Skips particles in chunk sections Sodium has culled.
     @Expose
     public static boolean particleSectionCull = true;
@@ -54,10 +58,10 @@ public class PolydiumToggles {
     //? if >= 26.3
     @Expose
     public static boolean skyMainPass = true;
-    // On Windows, makes borderless fullscreen exactly the size of the monitor instead of 1px larger, so Windows can stop compositing it for higher FPS. Adaptive sync (G-Sync, FreeSync) will not work. Turn off if alt-tabbing causes black screens. Applies the next time fullscreen is entered.
-    //? if >= 26.3
+    // On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. May add slight latency.
+    //? if >= 1.21.11
     @Expose
-    public static boolean experimentalBorderless = false;
+    public static boolean captureFriendlyBorderless = false;
     // Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck.
     //? if >= 1.21.8
     @Expose

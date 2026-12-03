@@ -11,6 +11,25 @@ import java.nio.file.Path
 
 class PolydiumConfigTest {
     @Test
+    fun `saving the Sodium borderless option preserves other JSON settings`(@TempDir dir: Path) {
+        val file = dir.resolve("polydium-1.0.0.json")
+        Files.writeString(file, """{ "unknown": 1 }""")
+        val original = PolydiumToggles.captureFriendlyBorderless
+        try {
+            PolydiumConfig.load(dir, "1.0.0")
+            PolydiumToggles.captureFriendlyBorderless = true
+            PolydiumConfig.saveCaptureFriendlyBorderless()
+
+            val saved = JsonParser.parseString(Files.readString(file)).asJsonObject
+            assertTrue(saved.get("captureFriendlyBorderless").asBoolean)
+            assertEquals(1, saved.get("unknown").asInt)
+            assertEquals(2, saved.size())
+        } finally {
+            PolydiumToggles.captureFriendlyBorderless = original
+        }
+    }
+
+    @Test
     fun `upgrade creates defaults and preserves earlier configs`(@TempDir dir: Path) {
         val legacy = dir.resolve("polydium.json")
         val previous = dir.resolve("polydium-1.0.0.json")

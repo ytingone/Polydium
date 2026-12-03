@@ -13,13 +13,16 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
-final class PolydiumConfig {
+public final class PolydiumConfig {
     private static final Logger LOGGER = LoggerFactory.getLogger("polydium/config");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
+    private static Path path;
+
     static void load(Path configDir, String modVersion) {
-        Path path = configDir.resolve("polydium-" + modVersion + ".json");
+        path = configDir.resolve("polydium-" + modVersion + ".json");
         try {
             if (Files.notExists(path)) {
                 writeDefaults(path);
@@ -57,11 +60,27 @@ final class PolydiumConfig {
                 defaults.add(field.getName(), GSON.toJsonTree(field.get(null)));
         }
 
+        writeSettings(path, defaults);
+    }
+
+    public static void saveCaptureFriendlyBorderless() {
+        try {
+            JsonObject settings = GSON.fromJson(Files.readString(path), JsonObject.class);
+            if (settings == null)
+                throw new JsonParseException("Expected a JSON object");
+            settings.addProperty("captureFriendlyBorderless", PolydiumToggles.captureFriendlyBorderless);
+            writeSettings(path, settings, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException | JsonParseException e) {
+            LOGGER.warn("Could not save {}", path, e);
+        }
+    }
+
+    private static void writeSettings(Path path, JsonObject settings, StandardCopyOption... options) throws IOException {
         Files.createDirectories(path.getParent());
         Path temp = Files.createTempFile(path.getParent(), "polydium-", ".tmp");
         try {
-            Files.writeString(temp, GSON.toJson(defaults) + "\n");
-            Files.move(temp, path);
+            Files.writeString(temp, GSON.toJson(settings) + "\n");
+            Files.move(temp, path, options);
         } finally {
             Files.deleteIfExists(temp);
         }
