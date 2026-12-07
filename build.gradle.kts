@@ -4,6 +4,7 @@ import dev.detekt.gradle.Detekt
 import dev.kikugie.loomx.LoomCompatDependencyExtension
 import dev.kikugie.loomx.LoomCompatProjectExtension
 import dev.kikugie.stonecutter.build.StonecutterBuildExtension
+import groovy.json.JsonOutput
 import net.fabricmc.loom.api.LoomGradleExtensionAPI
 import net.fabricmc.loom.task.NestJarsAction
 import net.fabricmc.loom.task.prod.ClientProductionRunTask
@@ -14,6 +15,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     java
+    `maven-publish`
     kotlin("jvm")
     id("dev.kikugie.loom-back-compat")
     id("me.modmuss50.mod-publish-plugin") version "2.2.0"
@@ -118,18 +120,12 @@ if (!vulkanBackport) sourceSets.main {
     resources.exclude(
         "mixins.polydium.late.json",
         "assets/polydium/shaders/core/imgui.*",
-        "assets/polydium/shaders/core/odin_*",
-        "assets/polydium/shaders/include/odin_*",
         "assets/polydium/shaders/include/sodium/**",
         "assets/polydium/shaders/sodium/**",
     )
 }
 
 if (stonecutter.current.parsed < "1.21.8") sourceSets.main { resources.exclude("assets/polydium/shaders/core/gui_item_glint*") }
-
-if (vulkanBackport && stonecutter.current.parsed < "26.1") sourceSets.main {
-    resources.exclude("assets/polydium/shaders/core/odin_*", "assets/polydium/shaders/include/odin_*")
-}
 
 if (vulkanBackport) {
     val moltenVk = configurations.detachedConfiguration(*listOf("macos", "macos-arm64").map {
@@ -228,6 +224,11 @@ loomExt.mixin {
     defaultRefmapName.set("mixins.$modId.refmap.json")
 }
 
+loomExt.accessWidenerPath = stonecutter.process(
+    rootProject.file("src/main/resources/$modId.accesswidener"),
+    "build/processed.accesswidener",
+)
+
 val modOutputGroup = sourceSets.main.get().output
     .let { files(it.classesDirs, it.resourcesDir) }
     .joinToString(File.pathSeparator) { it.absolutePath }
@@ -263,12 +264,23 @@ tasks.test {
 tasks.withType<ProcessResources>().configureEach {
     val modName = project.property("mod.name") as String
     val sodiumMin = project.property("mod.sodium_min") as String
+    val asyncParticlesMin: String? = providers.gradleProperty("mod.asyncparticles_min").orNull
     inputs.property("modId", modId)
     inputs.property("modName", modName)
     inputs.property("modVersion", modVersion)
     inputs.property("minorMcVersion", minecraftPredicate)
     inputs.property("sodiumMin", sodiumMin)
+    inputs.property("asyncParticlesMin", asyncParticlesMin).optional(true)
+    val breaks = buildMap {
+        put("gpu_booster", "*")
+        put("sodium", "<$sodiumMin")
+        if (asyncParticlesMin != null) {
+            put("asyncparticles", "<${asyncParticlesMin}")
+        }
+    }
     filesMatching("fabric.mod.json") {
+        // the source quotes `${deps}` to stay valid JSON, since Loom parses it unexpanded
+        filter { line -> line.replace("\"\${breaks}\"", "\${breaks}") }
         expand(
             mapOf(
                 "mod_id" to modId,
@@ -277,6 +289,7 @@ tasks.withType<ProcessResources>().configureEach {
                 "mod_description" to "Client performance optimizations for OneClient",
                 "minor_mc_version" to minecraftPredicate,
                 "sodium_min" to sodiumMin,
+                "breaks" to JsonOutput.toJson(breaks),
             ),
         )
     }
@@ -321,6 +334,14 @@ tasks.matching { it.name == "publishModrinth" }.configureEach {
 }
 
 val modJar = extensions.getByType<LoomCompatProjectExtension>().modJar
+
+// lets dependents such as PolyReflex test against unreleased builds via mavenLocal
+publishing {
+    publications.create<MavenPublication>("mod") {
+        artifactId = modId
+        artifact(modJar)
+    }
+}
 
 publishMods {
     file = modJar.flatMap { it.archiveFile }

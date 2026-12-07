@@ -1,14 +1,14 @@
 //~ identifier
 package org.polyfrost.polydium.client.perf;
 
-//? if >= 1.21.10 {
+//? if >= 1.21.5 {
 //? if < 26.2
 /*import com.mojang.blaze3d.shaders.UniformType;*/
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 //? if >= 26.3 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -32,8 +32,6 @@ import com.mojang.renderpearl.api.pipeline.ShaderType;
 import net.fabricmc.loader.api.FabricLoader;
 //? if >= 26.2
 import net.minecraft.client.renderer.BindGroupLayouts;
-//? if < 1.21.11
-/*import net.minecraft.client.renderer.DimensionSpecialEffects;*/
 import net.minecraft.client.renderer.SkyRenderer;
 //? if >= 26.1 {
 import net.minecraft.client.renderer.state.level.SkyRenderState;
@@ -81,10 +79,7 @@ public final class SkyFarPlane {
     private static final boolean CIRRUS = FabricLoader.getInstance().isModLoaded("cirrus");
     private static final MethodHandle NUIT_ACTIVE_SKYBOXES = NUIT ? nuitActiveSkyboxes() : null;
     private static final boolean OVERFLOW = FabricLoader.getInstance().isModLoaded("overflowanimations");
-    //? if >= 26.2 {
     private static final String[] OVERFLOW_UNHOOKED_SKY = {"planarSkyFog"};
-    //?} else
-    /*private static final String[] OVERFLOW_UNHOOKED_SKY = {"planarSkyFog", "blueVoidSky", "playerVoidBox"};*/
     private static final MethodHandle[] OVERFLOW_SKY_OPTIONS = OVERFLOW ? overflowSkyOptions() : null;
     private static final boolean SKY_MOD = Stream.of("optiboxes", "vitrail", "immersivevfx").anyMatch(FabricLoader.getInstance()::isModLoaded);
     private static final boolean VOXY_CLAMP = CIRRUS && !SKY_MOD && FabricLoader.getInstance().isModLoaded("voxy");
@@ -111,10 +106,8 @@ public final class SkyFarPlane {
 
     private static final Map<RenderPipeline, RenderPipeline> FAR = new IdentityHashMap<>();
     private static final Map<RenderPipeline, RenderPipeline> FAR_DEPTH_WRITE = new IdentityHashMap<>();
-    //? if >= 26.2 {
     public static final String OVERFLOW_SKY_SHADER = "overflowanimations:shaders/core/legacy_sky.vsh";
     private static final String OVERFLOW_SKY_POSITION = "gl_Position = ProjMat * eye;";
-    //?}
 
     public static final class Pipelines {
         //? if >= 26.2 {
@@ -396,11 +389,9 @@ public final class SkyFarPlane {
         if (SHADERS.contains(id) || SKYBOXIFY_SHADER.equals(id) || NUIT_END_SKY_SHADER.equals(id)) {
             return POSITION;
         }
-        //? if >= 26.2 {
         if (OVERFLOW_SKY_SHADER.equals(id)) {
             return OVERFLOW_SKY_POSITION;
         }
-        //?}
         return MOD_SHADERS.get(id);
     }
 
@@ -480,17 +471,15 @@ public final class SkyFarPlane {
     }
 
     public static boolean canDefer(SkyRenderState state, boolean improvedTransparency) {
+        return canDefer(state.skybox == DimensionType.Skybox.OVERWORLD, improvedTransparency);
+    }
+
+    private static boolean canDefer(boolean overworld, boolean improvedTransparency) {
         boolean blocked = blockDefer;
         blockDefer = false;
-        //? if >= 1.21.11 {
         return !blocked
-                && state.skybox == DimensionType.Skybox.OVERWORLD
+                && overworld
                 && !IrisShaders.packInUse()
-        //?} else {
-        /*return !blocked
-                && state.skyType == DimensionSpecialEffects.SkyType.OVERWORLD
-                && !IrisShaders.packInUse()
-        *///?}
                 && !improvedTransparency
                 && !SKY_MOD
                 && !overflowSkyOverTerrain()
@@ -541,7 +530,7 @@ public final class SkyFarPlane {
         DhLodDepth.fill(host);
         //?} else
         /*DhLodDepth.fill();*/
-        GpuBufferSlice mainFog = RenderSystem.getShaderFog();
+        var mainFog = RenderSystem.getShaderFog();
         drawing = true;
         //? if >= 26.3
         hostPass = host;

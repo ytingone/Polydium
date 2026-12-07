@@ -111,11 +111,9 @@ public class PolydiumToggles {
     @Expose
     public static boolean animatedSpriteOrder = true;
     // With Sodium, draws each terrain face direction's quads nearest plane first so the GPU shades fewer hidden faces. Applies to sections built after the change.
-    //? if >= 26.2
     @Expose
     public static boolean nearestPlaneQuadOrder = true;
     // With Sodium on OpenGL, has the GPU read terrain draw commands from a buffer instead of passing each one through the driver.
-    //? if >= 26.2
     @Expose
     public static boolean glIndirectTerrain = true;
     // On Vulkan, copies the world's entity, text, item and particle vertices into GPU memory on a separate thread while terrain is prepared.

@@ -10,10 +10,6 @@ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
 *///?}
 //? if >= 1.21.11 && < 26.3
 /*import com.mojang.renderpearl.api.pipeline.ShaderSource;*/
-//? if < 1.21.11 {
-/*import com.mojang.renderpearl.api.pipeline.ShaderType;
-import net.minecraft.resources.Identifier;
-*///?}
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.renderer.ShaderManager;
 import org.polyfrost.polydium.client.perf.LazyPipelines;
@@ -27,8 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
 
 import java.util.List;
-//? if < 1.21.11
-/*import java.util.function.BiFunction;*/
 
 @Mixin(ShaderManager.class)
 public abstract class MixinLazyPipelines {
@@ -50,23 +44,12 @@ public abstract class MixinLazyPipelines {
     private static List<RenderPipeline> polydium$compileLazyPipelines(Operation<List<RenderPipeline>> original) {
         return LazyPipelines.withRemembered(original.call());
     }
-    //?} else if >= 1.21.11 {
+    //?} else {
     /*@WrapOperation(
         method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
         at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;precompilePipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lcom/mojang/renderpearl/api/pipeline/ShaderSource;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")
     )
     private CompiledRenderPipeline polydium$compileLazyPipelines(GpuDevice device, RenderPipeline pipeline, ShaderSource source, Operation<CompiledRenderPipeline> original) {
-        for (RenderPipeline lazy : LazyPipelines.withRemembered(List.of())) {
-            device.precompilePipeline(lazy, source);
-        }
-        return original.call(device, pipeline, source);
-    }
-    *///?} else {
-    /*@WrapOperation(
-        method = "apply(Lnet/minecraft/client/renderer/ShaderManager$Configs;Lnet/minecraft/server/packs/resources/ResourceManager;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-        at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;precompilePipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Ljava/util/function/BiFunction;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;")
-    )
-    private CompiledRenderPipeline polydium$compileLazyPipelines(GpuDevice device, RenderPipeline pipeline, BiFunction<Identifier, ShaderType, String> source, Operation<CompiledRenderPipeline> original) {
         for (RenderPipeline lazy : LazyPipelines.withRemembered(List.of())) {
             device.precompilePipeline(lazy, source);
         }
