@@ -33,7 +33,7 @@ public abstract class MixinCwbSodiumBorderlessOption {
         if (Util.getPlatform() != Util.OS.WINDOWS)
             return result;
         return result.addOption(builder.createBooleanOption(Identifier.fromNamespaceAndPath("polydium", "general.capture_friendly_borderless"))
-            .setStorageHandler(PolydiumConfig.INSTANCE::save)
+            .setStorageHandler(PolydiumConfig::saveCaptureFriendlyBorderless)
             .setName(Component.translatable("polydium.options.captureFriendlyBorderless"))
             .setTooltip(Component.translatable("polydium.options.captureFriendlyBorderless.tooltip"))
             .setImpact(OptionImpact.VARIES)

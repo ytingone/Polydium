@@ -2,6 +2,7 @@ package org.polyfrost.polydium.client
 
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
+import net.fabricmc.loader.api.FabricLoader
 import org.polyfrost.polydium.client.perf.PerfClock
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileCommand
 import org.polyfrost.polydium.client.perf.gpuprofile.GpuProfileFlag
@@ -17,7 +18,9 @@ class PolydiumClient : ClientModInitializer {
             VulkanPrompt.tick(it)
         }
 
-        PolydiumConfig.preload()
+        val loader = FabricLoader.getInstance()
+        val version = loader.getModContainer("polydium").orElseThrow().metadata.version.friendlyString
+        PolydiumConfig.load(loader.configDir, version)
         if (GpuProfileFlag.ENABLED) GpuProfileCommand.register()
         //? if >= 1.21.11 && < 26.2
         /*IrisVulkan.init()*/

@@ -68,7 +68,6 @@ repositories {
     google()
     maven("https://repo.polyfrost.org/releases")
     maven("https://repo.polyfrost.org/snapshots")
-    maven("https://redirector.kotlinlang.org/maven/compose-dev")
     maven("https://jitpack.io") {
         content { includeGroupAndSubgroups("com.github") }
     }
@@ -170,9 +169,6 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     modImplementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     runtimeOnly("net.fabricmc:fabric-language-kotlin:$fabricLanguageKotlinVersion")
-
-    val oneconfigVersion = property("deps.oneconfig") as String
-    modImplementation("org.polyfrost.oneconfig:$mcVersion-fabric:$oneconfigVersion")
 
     optionalProperty("deps.sodium")?.let {
         modCompileOnly("maven.modrinth:sodium:$it") { isTransitive = false }
@@ -310,7 +306,6 @@ tasks.test {
 
 tasks.withType<ProcessResources>().configureEach {
     val modName = project.property("mod.name") as String
-    val oneconfigVersion = project.property("deps.oneconfig") as String
     val sodiumMin = optionalProperty("mod.sodium_min")
     val asyncParticlesMin: String? = providers.gradleProperty("mod.asyncparticles_min").orNull
     val irisMin = optionalProperty("mod.iris_min")
@@ -318,7 +313,6 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("modName", modName)
     inputs.property("modVersion", modVersion)
     inputs.property("minorMcVersion", minecraftPredicate)
-    inputs.property("oneconfigVersion", oneconfigVersion)
     inputs.property("sodiumMin", sodiumMin).optional(true)
     inputs.property("asyncParticlesMin", asyncParticlesMin).optional(true)
     inputs.property("irisMin", irisMin).optional(true)
@@ -344,7 +338,6 @@ tasks.withType<ProcessResources>().configureEach {
                 "mod_version" to modVersion,
                 "mod_description" to "Client performance optimizations for OneClient",
                 "minor_mc_version" to minecraftPredicate,
-                "oneconfig_version" to oneconfigVersion,
                 "recommends" to JsonOutput.toJson(recommends),
                 "breaks" to JsonOutput.toJson(breaks),
             ),
@@ -433,7 +426,6 @@ publishMods {
 
             environment = CLIENT_ONLY
 
-            requires("oneconfig")
             requires("fabric-api")
             requires("fabric-language-kotlin")
         }
@@ -449,7 +441,6 @@ publishMods {
             client = true
             server = false
 
-            requires("oneconfig")
             requires("fabric-api")
             requires("fabric-language-kotlin")
         }
