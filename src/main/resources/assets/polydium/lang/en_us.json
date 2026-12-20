@@ -19,6 +19,8 @@
   "polydium.backendSwitch.opengl.title": "Switched to OpenGL",
   "polydium.backendSwitch.opengl": "The game switched from Vulkan to OpenGL.\nYou can change the graphics API in Video Settings.",
   "polydium.vulkanPrompt.restart": "Takes effect after restarting the game.",
+  "polydium.saveFailed.title": "Polydium couldn't save settings",
+  "polydium.saveFailed.message": "Changes last only until restart. Check the log.",
   "polydium.rawGl.title": "%s may not render correctly",
   "polydium.rawGl.unknownMod": "An unknown mod",
   "polydium.rawGl.message": "It draws with OpenGL directly, which does nothing on Vulkan. If something looks wrong, switch to OpenGL in Video Settings → General → Graphics API.",

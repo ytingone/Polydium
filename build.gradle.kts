@@ -66,8 +66,7 @@ repositories {
 
     mavenCentral()
     google()
-    maven("https://repo.polyfrost.org/releases")
-    maven("https://repo.polyfrost.org/snapshots")
+    strictMaven("https://repo.polyfrost.org/releases", "Polyfrost", "me.djtheredstoner")
     maven("https://redirector.kotlinlang.org/maven/compose-dev")
     maven("https://jitpack.io") {
         content { includeGroupAndSubgroups("com.github") }
@@ -78,7 +77,8 @@ repositories {
     maven("https://central.sonatype.com/repository/maven-snapshots") {
         content { includeGroup("net.kyori") }
     }
-    strictMaven("https://maven.terraformersmc.com/releases/", "TerraformersMC", "com.terraformersmc")
+    strictMaven("https://maven.shedaniel.me/", "Cloth Config", "me.shedaniel.cloth")
+    strictMaven("https://maven.terraformersmc.com/", "TerraformersMC", "com.terraformersmc")
     strictMaven("https://api.modrinth.com/maven", "Modrinth", "maven.modrinth")
     strictMaven("https://maven.bawnorton.com/releases", "Bawnorton", "com.github.bawnorton.mixinsquared")
     mavenLocal()
@@ -171,8 +171,8 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:$fabricLoaderVersion")
     runtimeOnly("net.fabricmc:fabric-language-kotlin:$fabricLanguageKotlinVersion")
 
-    val oneconfigVersion = property("deps.oneconfig") as String
-    modImplementation("org.polyfrost.oneconfig:$mcVersion-fabric:$oneconfigVersion")
+    modImplementation("me.shedaniel.cloth:cloth-config-fabric:${property("deps.cloth_config")}") { isTransitive = false }
+    modImplementation("com.terraformersmc:modmenu:${property("deps.modmenu")}") { isTransitive = false }
 
     optionalProperty("deps.sodium")?.let {
         modCompileOnly("maven.modrinth:sodium:$it") { isTransitive = false }
@@ -310,7 +310,6 @@ tasks.test {
 
 tasks.withType<ProcessResources>().configureEach {
     val modName = project.property("mod.name") as String
-    val oneconfigVersion = project.property("deps.oneconfig") as String
     val sodiumMin = optionalProperty("mod.sodium_min")
     val asyncParticlesMin: String? = providers.gradleProperty("mod.asyncparticles_min").orNull
     val irisMin = optionalProperty("mod.iris_min")
@@ -318,7 +317,6 @@ tasks.withType<ProcessResources>().configureEach {
     inputs.property("modName", modName)
     inputs.property("modVersion", modVersion)
     inputs.property("minorMcVersion", minecraftPredicate)
-    inputs.property("oneconfigVersion", oneconfigVersion)
     inputs.property("sodiumMin", sodiumMin).optional(true)
     inputs.property("asyncParticlesMin", asyncParticlesMin).optional(true)
     inputs.property("irisMin", irisMin).optional(true)
@@ -344,7 +342,6 @@ tasks.withType<ProcessResources>().configureEach {
                 "mod_version" to modVersion,
                 "mod_description" to "Client performance optimizations for OneClient",
                 "minor_mc_version" to minecraftPredicate,
-                "oneconfig_version" to oneconfigVersion,
                 "recommends" to JsonOutput.toJson(recommends),
                 "breaks" to JsonOutput.toJson(breaks),
             ),
@@ -433,7 +430,8 @@ publishMods {
 
             environment = CLIENT_ONLY
 
-            requires("oneconfig")
+            requires("cloth-config")
+            optional("modmenu")
             requires("fabric-api")
             requires("fabric-language-kotlin")
         }
@@ -449,7 +447,8 @@ publishMods {
             client = true
             server = false
 
-            requires("oneconfig")
+            requires("cloth-config")
+            optional("modmenu")
             requires("fabric-api")
             requires("fabric-language-kotlin")
         }

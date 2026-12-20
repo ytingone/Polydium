@@ -17,7 +17,7 @@ class PolydiumClient : ClientModInitializer {
             VulkanPrompt.tick(it)
         }
 
-        PolydiumConfig.preload()
+        PolydiumConfig.load()
         if (GpuProfileFlag.ENABLED) GpuProfileCommand.register()
         //? if >= 1.21.11 && < 26.2
         /*IrisVulkan.init()*/

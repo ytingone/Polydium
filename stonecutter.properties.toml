@@ -6,7 +6,6 @@ mod.group = "org.polyfrost"
 deps.fabric_loader = "0.19.5"
 deps.fabric_language_kotlin = "1.13.13+kotlin.2.4.10"
 deps.kotlin = "2.4.10"
-deps.oneconfig = "1.11.2"
 deps.mixin_extras = "0.5.4"
 deps.mixin_squared = "0.3.7-beta.3"
 deps.devauth = "1.2.2"
@@ -19,6 +18,8 @@ publish.modrinth = "hbSfT032"
 publish.curseforge = "1740837"
 
 ["1.21.1"]
+deps.cloth_config = "15.0.166"
+deps.modmenu = "11.0.4"
 deps.xaerominimap = "ZD6hK4GV"
 deps.xaeroworldmap = "XIR7GzC3"
 mod.mc_compat = "1.21.1"
@@ -29,6 +30,8 @@ mod.sodium_min = "0.6.9"
 deps.iris = "1.8.14-beta.1+1.21.1-fabric"
 
 ["1.21.11"]
+deps.cloth_config = "21.11.169"
+deps.modmenu = "17.0.0"
 deps.xaerominimap = "VNYP3B0c"
 deps.xaeroworldmap = "ksfmc45B"
 mod.mc_compat = "1.21.11"
@@ -43,6 +46,8 @@ deps.skyboxify = "kANba6Nw"
 mod.asyncparticles_min = "21.11.2.6"
 
 ["26.1"]
+deps.cloth_config = "26.1.170"
+deps.modmenu = "18.0.0-beta.1"
 deps.xaerominimap = "kWf58HtH"
 deps.xaeroworldmap = "ZpUBkoFm"
 mod.mc_compat = "~26.1"
@@ -56,6 +61,8 @@ deps.skyboxify = "3bBTLzlD"
 mod.asyncparticles_min = "26.1.2.8"
 
 ["26.2"]
+deps.cloth_config = "26.2.171"
+deps.modmenu = "20.0.0-beta.4"
 deps.xaerominimap = "VlMbRW2O"
 deps.xaeroworldmap = "W8qSt5Gs"
 mod.mc_compat = "~26.2"
@@ -68,6 +75,8 @@ deps.skyboxify = "XPGqw2i5"
 mod.asyncparticles_min = "26.2.0c-alpha.4"
 
 ["26.3"]
+deps.cloth_config = "26.3.172"
+deps.modmenu = "21.0.3"
 deps.xaerominimap = "MfxfgXaO"
 deps.xaeroworldmap = "VM8lNSSM"
 mod.mc_compat = "~26.3"
@@ -81,6 +90,8 @@ mod.iris_min = "1.12"
 deps.skyboxify = "LSewIGOo"
 
 ["26.4"]
+deps.cloth_config = "26.4.173"
+deps.modmenu = "22.0.0-beta.2"
 mod.mc_compat = ">=26.4-alpha <26.5-alpha"
 mod.mc_releases = ["26.4", "26.4.1"]
 deps.fabric_api = "0.169.2+26.4"
