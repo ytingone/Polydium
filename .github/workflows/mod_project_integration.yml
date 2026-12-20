@@ -6,12 +6,21 @@ on:
   pull_request:
     types: [opened]
 
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
 jobs:
   add-to-project:
+    if: github.repository == 'Polyfrost/Polydium'
     name: Add issue/PR to project
     runs-on: ubuntu-latest
+    env:
+      ADD_TO_PROJECT_PAT: ${{ secrets.ADD_TO_PROJECT_PAT }}
     steps:
       - uses: actions/add-to-project@v2
+        if: env.ADD_TO_PROJECT_PAT != ''
         with:
           project-url: https://github.com/orgs/Polyfrost/projects/9
-          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
+          github-token: ${{ env.ADD_TO_PROJECT_PAT }}

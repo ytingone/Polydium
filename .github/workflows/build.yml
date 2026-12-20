@@ -2,13 +2,13 @@ name: Build with Gradle
 
 on:
   push:
-    branches: '*'
+    branches: '**'
     paths-ignore:
       - 'README.md'
       - 'LICENSE'
       - '.gitignore'
   pull_request:
-    branches: '*'
+    branches: '**'
     paths-ignore:
       - 'README.md'
       - 'LICENSE'

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.io.TempDir
 import java.lang.reflect.Modifier
+import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.Path
 
@@ -89,6 +90,48 @@ class PolydiumConfigTest {
     }
 
     @Test
+    fun `saving preserves unknown fields added after loading including null values`() {
+        PolydiumConfig.read(file)
+        val root = JsonParser.parseString(Files.readString(file)).asJsonObject
+        val extra = JsonParser.parseString("""{"mode":null,"limit":42}""")
+        root.add("futureSetting", extra)
+        Files.writeString(file, root.toString())
+        PolydiumConfig.write(file)
+        assertEquals(extra, JsonParser.parseString(Files.readString(file)).asJsonObject["futureSetting"])
+    }
+
+    @Test
+    fun `saving before loading backs up OneConfig settings only once`() {
+        val legacy = """{"particleSectionCull":false,"unknown":42}"""
+        Files.writeString(file, legacy)
+        PolydiumConfig.write(file)
+        assertEquals(legacy, Files.readString(backup))
+        assertEquals(42, JsonParser.parseString(Files.readString(file)).asJsonObject["unknown"].asInt)
+
+        Files.writeString(file, """{"particleSectionCull":true}""")
+        PolydiumConfig.write(file)
+        assertEquals(legacy, Files.readString(backup))
+    }
+
+    @Test
+    fun `saving leaves unrelated temporary files untouched`() {
+        val existing = dir.resolve("polydium.json.tmp")
+        Files.writeString(existing, "previous attempt")
+        PolydiumConfig.write(file)
+        assertEquals("previous attempt", Files.readString(existing))
+        assertEquals(setOf(file, existing), Files.list(dir).use { it.toList().toSet() })
+    }
+
+    @Test
+    fun `a blocked backup prevents overwriting OneConfig settings`() {
+        val legacy = """{"particleSectionCull":false}"""
+        Files.writeString(file, legacy)
+        Files.createDirectory(backup)
+        assertThrows<FileAlreadyExistsException> { PolydiumConfig.write(file) }
+        assertEquals(legacy, Files.readString(file))
+    }
+
+    @Test
     fun `Vulkan frame limits are applied only on versions with the backport`() {
         Files.writeString(file, """{"framesInFlight":9}""")
         PolydiumConfig.read(file)
@@ -108,5 +151,16 @@ class PolydiumConfigTest {
         Files.writeString(file, "{")
         assertThrows<JsonParseException> { PolydiumConfig.write(file) }
         assertEquals("{", Files.readString(file))
+        assertFalse(Files.exists(backup))
+    }
+
+    @Test
+    fun `saving cannot overwrite an empty file or a non-object JSON root`() {
+        for (invalid in listOf("", "null", "[]", "false", "42", "\"text\"")) {
+            Files.writeString(file, invalid)
+            assertThrows<IllegalStateException> { PolydiumConfig.write(file) }
+            assertEquals(invalid, Files.readString(file))
+            assertFalse(Files.exists(backup))
+        }
     }
 }

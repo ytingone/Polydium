@@ -15,7 +15,8 @@ import kotlin.reflect.KMutableProperty0
 
 object PolydiumConfig {
     private val logger = LoggerFactory.getLogger("polydium/config")
-    private val gson = GsonBuilder().setPrettyPrinting().create()
+    private val saveFailedToast = SystemToast.SystemToastId(10_000L)
+    private val gson = GsonBuilder().setPrettyPrinting().serializeNulls().create()
     private val path get() = FabricLoader.getInstance().configDir.resolve("polydium.json")
 
     internal class Toggle(val field: KMutableProperty0<Boolean>, val title: String, val tooltip: String = "") {
@@ -116,8 +117,8 @@ object PolydiumConfig {
             *///?} else {
             /*val toasts = client.toasts
             *///?}
-            SystemToast.add(
-                toasts, SystemToast.SystemToastId(10_000L),
+            SystemToast.addOrUpdate(
+                toasts, saveFailedToast,
                 translatable("polydium.saveFailed.title"),
                 translatable("polydium.saveFailed.message"),
             )
@@ -130,7 +131,7 @@ object PolydiumConfig {
         // OneConfig used the same file and flat keys. Keep the original before the first save.
         if (!root.has("configVersion")) {
             val backup = file.resolveSibling("${file.fileName}.bak")
-            if (Files.notExists(backup)) Files.copy(file, backup)
+            if (!Files.isRegularFile(backup)) Files.copy(file, backup)
         }
         return root
     }

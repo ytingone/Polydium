@@ -13,6 +13,8 @@ Install [Fabric API](https://modrinth.com/mod/fabric-api), [Fabric Language Kotl
 
 Settings persist across updates in `config/polydium.json`. Polydium reads the existing OneConfig settings from this file and keeps a copy in `config/polydium.json.bak`. If you used a named OneConfig profile, copy its `profiles/<profile>/polydium.json` into `config/` with the game closed, keeping a copy of any settings you want to retain.
 
+If a save fails, your changes stay active for the session. Check the game log for the cause. See [how Polydium saves and backs up settings](docs/decisions/cloth-config-and-mod-menu.md) for details.
+
 ## Vulkan backend on 1.21.11-26.1.2
 This mod brings Vulkan to 1.21.11-26.1.2 by backporting Mojang's Vulkan implementation to these older versions. Any mod which supports Vulkan on MC 26.2+ supports Polydium's Vulkan backend (including Sodium).
 
