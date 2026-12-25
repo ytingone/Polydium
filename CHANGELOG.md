@@ -2,6 +2,9 @@
 - Replaced OneConfig with Cloth Config and optional Mod Menu integration. Existing settings in `config/polydium.json` are backed up and retained across updates.
 - Vulkan compatibility warnings now appear as Minecraft system toasts.
 
+## 1.4.48.2
+- Added the Polydium icon to Mod Menu.
+
 ## 1.4.48
 - Fixed a crash on startup with Cubes Without Borders on Vulkan on Minecraft 26.4.1
 
