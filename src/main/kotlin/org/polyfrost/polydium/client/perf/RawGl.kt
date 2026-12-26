@@ -266,17 +266,14 @@ object RawGl {
         // the first calls can come before translations have loaded
         if (pendingToasts.isEmpty() || !Language.getInstance().has(TOAST_TITLE))
             return
-        //? if >= 26.2 {
-        val toasts = client.gui.toastManager()
-        //?} else {
-        /*val toasts = client.toastManager
-        *///?}
+        val message = translatable("polydium.rawGl.message")
         for (mod in pendingToasts) {
-            SystemToast.add(
-                toasts, RAW_GL_TOAST,
-                translatable(TOAST_TITLE, if (mod == UNKNOWN_MOD) translatable(UNKNOWN_MOD) else mod),
-                translatable("polydium.rawGl.message"),
-            )
+            val title = translatable(TOAST_TITLE, if (mod == UNKNOWN_MOD) translatable(UNKNOWN_MOD) else mod)
+            //? if >= 26.2 {
+            SystemToast.add(client.gui.toastManager(), RAW_GL_TOAST, title, message)
+            //?} else {
+            /*client.toastManager.addToast(SystemToast.multiline(client, RAW_GL_TOAST, title, message))
+            *///?}
         }
         pendingToasts.clear()
     }
