@@ -168,6 +168,8 @@ dependencies {
     dep("xaerominimap")?.let { modCompileOnly("maven.modrinth:xaeros-minimap:$it") { isTransitive = false } }
     dep("xaeroworldmap")?.let { modCompileOnly("maven.modrinth:xaeros-world-map:$it") { isTransitive = false } }
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:${dep("cloth_config")}") { isTransitive = false }
+    // Loom strips Cloth Config's nested jars when remapping the older clients.
+    if (sc.current.parsed < "26.1") runtimeOnly("me.shedaniel.cloth:basic-math:0.6.1")
     modImplementation("com.terraformersmc:modmenu:${dep("modmenu")}") { isTransitive = false }
 
     when (sc.current.version) {

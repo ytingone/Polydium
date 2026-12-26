@@ -2,6 +2,7 @@ package org.polyfrost.polydium.client
 
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
+import me.shedaniel.clothconfig2.api.ConfigBuilder
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -28,6 +29,11 @@ class PolydiumConfigTest {
     fun restore() {
         for ((field, value) in original) field.set(value)
         PolydiumToggles.framesInFlight = frames
+    }
+
+    @Test
+    fun `Cloth Config can load basic math when opening the screen`() {
+        ConfigBuilder::class.java.classLoader.loadClass("me.shedaniel.math.Rectangle")
     }
 
     @Test
