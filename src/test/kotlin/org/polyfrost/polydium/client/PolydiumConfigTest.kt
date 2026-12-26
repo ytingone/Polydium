@@ -45,7 +45,7 @@ class PolydiumConfigTest {
             //? if < 1.21.11
             //"animatedSpriteOrder", "captureFriendlyBorderless", "earlyAcquire", "glLazyFramebufferUnbind",
             //? if < 26.2
-            //"backgroundVertexCopy",
+            //"backgroundVertexCopy", "modelInstancing",
             //? if < 26.3
             //"skyMainPass", "glNvidiaBufferStorage",
         )

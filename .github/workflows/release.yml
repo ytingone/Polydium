@@ -9,6 +9,9 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      contents: read
+      security-events: write
     uses: ./.github/workflows/build.yml
 
   release:
@@ -19,10 +22,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          pattern: '*.jar'
+          pattern: 'jars-*'
           path: jars
           merge-multiple: true
-          skip-decompress: true
 
       - name: Publish mod jars to GitHub Releases
         env:

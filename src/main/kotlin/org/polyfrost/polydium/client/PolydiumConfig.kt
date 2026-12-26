@@ -57,6 +57,8 @@ object PolydiumConfig {
             Toggle(PolydiumToggles::occlusionCulling, "Occlusion Culling", "Skips chunk sections hidden behind nearer terrain when the GPU is the bottleneck."),
             Toggle(PolydiumToggles::outlineScissor, "Entity Outline Scissor", "Runs the glowing outline post passes only over the screen area the outlines can reach."),
             Toggle(PolydiumToggles::modelFastChildren, "Direct Model Part Rendering", "Renders an entity model's child parts directly instead of through each part's full render call."),
+            //? if >= 26.2
+            Toggle(PolydiumToggles::modelInstancing, "Mob Model Instancing", "Keeps mob models on the GPU and sends one small matrix per body part each frame instead of every vertex. Mobs with translucent, glinting or custom layers are drawn as before."),
             //? if >= 1.21.11
             Toggle(PolydiumToggles::animatedSpriteOrder, "Animated Sprite Order", "Draws interpolated animated textures before frame-switching ones so each atlas pass binds each pipeline once. Applies from the next resource reload."),
         ),
@@ -72,7 +74,7 @@ object PolydiumConfig {
             //? if >= 26.3
             Toggle(PolydiumToggles::skyMainPass, "Sky In Main Pass", "On Vulkan, draws the deferred sky inside the main render pass instead of closing and reopening it."),
             //? if >= 1.21.11
-            Toggle(PolydiumToggles::captureFriendlyBorderless, "Capture-Friendly Borderless", "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. Can add latency and can cost a lot of FPS on some GPUs (about 20% on an AMD integrated GPU). On OpenGL, use Compatibility Borderless instead."),
+            Toggle(PolydiumToggles::captureFriendlyBorderless, "Capture-Friendly Borderless", "On Windows with Vulkan and Cubes Without Borders, stops the driver from turning Borderless into exclusive fullscreen so Discord and other screen capture keep working. Turn on if your stream freezes in Borderless. Can add latency and can cost a lot of FPS on some GPUs (about 20% on an AMD integrated GPU). On OpenGL, use Compatibility instead."),
             //? if >= 1.21.11
             Toggle(PolydiumToggles::earlyAcquire, "Early Swapchain Acquire", "With vsync off on Vulkan, takes the next screen image right after the GPU wait instead of after the client tick."),
             //? if >= 26.3
