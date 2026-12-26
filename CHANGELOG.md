@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1.1] - 2026-12-26
+
 ### Changed
 
 - Replaced OneConfig with Cloth Config and optional Mod Menu integration. Existing settings in `config/polydium.json` are backed up and retained across updates.
